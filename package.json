@@ -1,6 +1,6 @@
 {
   "name": "@voikit/connector",
-  "version": "1.2.0",
+  "version": "1.2.1",
   "description": "Connect any store, CMS, CRM or in-house system to Voikit: sync products, FAQ and pages into the AI assistant's knowledge, send store events to the CRM, answer live questions (order status, stock) securely, and verify Voikit webhooks.",
   "type": "module",
   "main": "./dist/cjs/index.js",

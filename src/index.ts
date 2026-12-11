@@ -19,7 +19,7 @@
 import { createHash, createHmac, timingSafeEqual } from "node:crypto";
 import type { IncomingMessage, ServerResponse } from "node:http";
 
-export const SDK_VERSION = "1.2.0";
+export const SDK_VERSION = "1.2.1";
 /** Items in one sync request. */
 export const SYNC_BATCH_MAX = 200;
 /** Ids in one delete request. */
