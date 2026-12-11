@@ -1,0 +1,138 @@
+name: Release
+
+# Pushing a tag vX.Y.Z publishes that version of @voikit/connector to npm:
+# the tag must match the version in package.json, the whole test matrix runs on the tag, then npm
+# receives the package through trusted publishing (no token stored anywhere), with provenance.
+# A version that is already on npm is left alone, so the run can be repeated for the same tag
+# ("Run workflow" with the tag) when something stopped half-way.
+#
+# npm trusts this file name (release.yml) and the environment name (npm). Renaming either means
+# registering the new name on npmjs.com first.
+
+on:
+  push:
+    tags: ["v*"]
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: Tag to publish again, for example v1.2.1
+        required: true
+        type: string
+
+permissions: {}
+
+concurrency:
+  group: release-${{ inputs.tag || github.ref_name }}
+  cancel-in-progress: false
+
+jobs:
+  plan:
+    name: Version
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    outputs:
+      tag: ${{ steps.plan.outputs.tag }}
+      version: ${{ steps.plan.outputs.version }}
+      prerelease: ${{ steps.plan.outputs.prerelease }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ inputs.tag || github.ref }}
+          persist-credentials: false
+      - id: plan
+        env:
+          TAG: ${{ inputs.tag || github.ref_name }}
+        run: |
+          case "$TAG" in v[0-9]*.[0-9]*.[0-9]*) ;; *) echo "::error::$TAG is not a version tag (vX.Y.Z)"; exit 1 ;; esac
+          version=${TAG#v}
+          found=$(node -p "require('./package.json').version")
+          [ "$found" = "$version" ] || { echo "::error::package.json says $found, the tag is $TAG"; exit 1; }
+          grep -q "SDK_VERSION = \"$version\"" src/index.ts || { echo "::error::SDK_VERSION in src/index.ts is not $version"; exit 1; }
+          case "$version" in *-*) prerelease=true ;; *) prerelease=false ;; esac
+          { echo "tag=$TAG"; echo "version=$version"; echo "prerelease=$prerelease"; } >> "$GITHUB_OUTPUT"
+
+  test:
+    name: Tests
+    needs: plan
+    permissions:
+      contents: read
+    uses: ./.github/workflows/ci.yml
+    with:
+      ref: ${{ needs.plan.outputs.tag }}
+
+  publish:
+    name: npm
+    needs: [plan, test]
+    runs-on: ubuntu-latest
+    environment:
+      name: npm
+      url: https://www.npmjs.com/package/@voikit/connector/v/${{ needs.plan.outputs.version }}
+    permissions:
+      contents: read
+      id-token: write # trusted publishing (OIDC)
+    env:
+      VERSION: ${{ needs.plan.outputs.version }}
+      PRERELEASE: ${{ needs.plan.outputs.prerelease }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ needs.plan.outputs.tag }}
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+          registry-url: https://registry.npmjs.org
+          package-manager-cache: false
+      - name: npm new enough for trusted publishing (11.5.1 or later)
+        run: |
+          node -e 'const [a,b,c]=process.argv[1].split(".").map(Number); process.exit(a>11||(a===11&&(b>5||(b===5&&c>=1)))?0:1)' "$(npm --version)" \
+            || npm install --global npm@11
+          npm --version
+      - id: registry
+        name: Already on npm?
+        run: |
+          name=$(node -p "require('./package.json').name")
+          there=$(node -e '
+            const [name, version] = process.argv.slice(1);
+            fetch("https://registry.npmjs.org/" + name.replace("/", "%2f"), { headers: { Accept: "application/json" } })
+              .then(async (r) => {
+                if (r.status === 404) return console.log("false");
+                if (!r.ok) throw new Error("HTTP " + r.status);
+                const doc = await r.json();
+                console.log(Boolean(doc.versions && doc.versions[version]));
+              })
+              .catch((e) => { console.error("could not ask npm: " + e.message); process.exit(2); });
+          ' "$name" "$VERSION")
+          echo "there=$there" >> "$GITHUB_OUTPUT"
+          [ "$there" = "true" ] && echo "::notice::$name@$VERSION is already on npm: nothing to publish" || true
+      - if: steps.registry.outputs.there == 'false'
+        run: npm ci
+      - name: Publish (prepublishOnly builds and tests first)
+        if: steps.registry.outputs.there == 'false'
+        run: |
+          if [ "$PRERELEASE" = "true" ]; then dist_tag=next; else dist_tag=latest; fi
+          npm publish --provenance --access public --tag "$dist_tag"
+
+  github-release:
+    name: GitHub release
+    needs: [plan, publish]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ needs.plan.outputs.tag }}
+          persist-credentials: false
+      - env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ needs.plan.outputs.tag }}
+          VERSION: ${{ needs.plan.outputs.version }}
+          PRERELEASE: ${{ needs.plan.outputs.prerelease }}
+        run: |
+          if gh release view "$TAG" >/dev/null 2>&1; then echo "the release $TAG is already there"; exit 0; fi
+          awk -v v="$VERSION" '/^## / { h = $0; sub(/^## \[?/, "", h); sub(/[] (].*$/, "", h); on = (h == v); next } on { print }' CHANGELOG.md > "$RUNNER_TEMP/notes.md"
+          [ -s "$RUNNER_TEMP/notes.md" ] || echo "Release $TAG" > "$RUNNER_TEMP/notes.md"
+          if [ "$PRERELEASE" = "true" ]; then extra=--prerelease; else extra=; fi
+          gh release create "$TAG" --verify-tag --title "$TAG" --notes-file "$RUNNER_TEMP/notes.md" $extra

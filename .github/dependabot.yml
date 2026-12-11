@@ -1,0 +1,12 @@
+# Keeps the pinned actions current. These commits use the "ci" type, so they never cause a release.
+version: 2
+updates:
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: monthly
+    commit-message:
+      prefix: ci
+    groups:
+      actions:
+        patterns: ["*"]

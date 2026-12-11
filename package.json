@@ -1,0 +1,71 @@
+{
+  "name": "@voikit/connector",
+  "version": "1.2.0",
+  "description": "Connect any store, CMS, CRM or in-house system to Voikit: sync products, FAQ and pages into the AI assistant's knowledge, send store events to the CRM, answer live questions (order status, stock) securely, and verify Voikit webhooks.",
+  "type": "module",
+  "main": "./dist/cjs/index.js",
+  "module": "./dist/esm/index.js",
+  "types": "./dist/cjs/index.d.ts",
+  "exports": {
+    ".": {
+      "import": {
+        "types": "./dist/esm/index.d.ts",
+        "default": "./dist/esm/index.js"
+      },
+      "require": {
+        "types": "./dist/cjs/index.d.ts",
+        "default": "./dist/cjs/index.js"
+      }
+    },
+    "./package.json": "./package.json"
+  },
+  "sideEffects": false,
+  "files": [
+    "dist",
+    "README.md",
+    "README.fa.md",
+    "CHANGELOG.md",
+    "LICENSE"
+  ],
+  "engines": {
+    "node": ">=18"
+  },
+  "scripts": {
+    "clean": "node scripts/clean.mjs",
+    "build": "npm run clean && tsc -p tsconfig.json && tsc -p tsconfig.cjs.json && node scripts/mark-cjs.mjs",
+    "test": "npm run build && node --test",
+    "prepublishOnly": "npm test"
+  },
+  "keywords": [
+    "voikit",
+    "connector",
+    "sdk",
+    "voice-ai",
+    "ai-agent",
+    "call-center",
+    "chatbot",
+    "knowledge-base",
+    "crm",
+    "webhook",
+    "woocommerce",
+    "order-status"
+  ],
+  "author": "Voikit <dev@voikit.ai> (https://voikit.ai)",
+  "license": "MIT",
+  "homepage": "https://voikit.ai",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/voikit/sdk.git",
+    "directory": "node"
+  },
+  "bugs": {
+    "url": "https://github.com/voikit/sdk/issues"
+  },
+  "publishConfig": {
+    "access": "public"
+  },
+  "devDependencies": {
+    "@types/node": "^18.19.0",
+    "typescript": "^5.4.0"
+  }
+}

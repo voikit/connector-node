@@ -1,0 +1,439 @@
+{
+  "about": "Signed requests as the Voikit server makes them; the same file checks the Node, PHP and Python SDKs.",
+  "connectorId": "c0ffee00-1111-4222-8333-444455556666",
+  "secret": "vsec_test_3f9a7c2e5d1b8a6f4e0c9d7b5a3f1e2d",
+  "liveQuestions": [
+    {
+      "name": "an operation",
+      "method": "POST",
+      "path": "/voikit/ops/order_status",
+      "body": "{\"op\":\"order_status\",\"params\":{\"order_id\":\"1042\"},\"context\":{\"phone\":\"+989121234567\",\"phoneSource\":\"verified\",\"channel\":\"widget\",\"language\":\"fa\"}}",
+      "headers": {
+        "X-Voikit-Connector": "c0ffee00-1111-4222-8333-444455556666",
+        "X-Voikit-Timestamp": "1796380000",
+        "X-Voikit-Nonce": "4e9b9368c82775a7d9407056447c6bf1",
+        "X-Voikit-Signature": "v1=ef6d15fa10a1b4ec2f1d953d7cd9d1f6dd5e199e70b7ffb3714b5fc8f5329354"
+      },
+      "now": 1796380012,
+      "expect": "ok"
+    },
+    {
+      "name": "persian text in the body",
+      "method": "POST",
+      "path": "/voikit/ops/order_status",
+      "body": "{\"op\":\"order_status\",\"params\":{\"order_id\":\"۱۰۴۲\",\"note\":\"سفارشم کجاست؟\"},\"context\":{\"phone\":\"+989121234567\",\"phoneSource\":\"stated\",\"channel\":\"phone\",\"language\":\"fa\"}}",
+      "headers": {
+        "X-Voikit-Connector": "c0ffee00-1111-4222-8333-444455556666",
+        "X-Voikit-Timestamp": "1796380000",
+        "X-Voikit-Nonce": "0f7c527ab8d8c2a6bfe4ebee7a7b9dc0",
+        "X-Voikit-Signature": "v1=5acc214227c33224a94e49ba091bb4caa8cccdb656d62fca84989dfc55d42184"
+      },
+      "now": 1796380012,
+      "expect": "ok"
+    },
+    {
+      "name": "ping",
+      "method": "POST",
+      "path": "/voikit/ping",
+      "body": "{\"op\":\"ping\",\"params\":{},\"context\":{\"phone\":null,\"phoneSource\":null,\"channel\":null,\"language\":null}}",
+      "headers": {
+        "X-Voikit-Connector": "c0ffee00-1111-4222-8333-444455556666",
+        "X-Voikit-Timestamp": "1796380000",
+        "X-Voikit-Nonce": "758d61f26a44448384e5c4468a0dcb7a",
+        "X-Voikit-Signature": "v1=03e01df2752c4112bd02acab96f33a6b807dcb61dade8da7854b944376183428"
+      },
+      "now": 1796380012,
+      "expect": "ok"
+    },
+    {
+      "name": "wordpress plain permalinks (query in the path)",
+      "method": "POST",
+      "path": "/index.php?rest_route=/voikit/v1/ops/order_status",
+      "body": "{\"op\":\"order_status\",\"params\":{\"order_id\":\"1042\"},\"context\":{\"phone\":\"+989121234567\",\"phoneSource\":\"verified\",\"channel\":\"widget\",\"language\":\"fa\"}}",
+      "headers": {
+        "X-Voikit-Connector": "c0ffee00-1111-4222-8333-444455556666",
+        "X-Voikit-Timestamp": "1796380000",
+        "X-Voikit-Nonce": "b1b055eb7a320764ef243cf30d502d55",
+        "X-Voikit-Signature": "v1=d7655cb65893a2708b616414eaf6cb09a050defb24eee96694790ff3c3870caa"
+      },
+      "now": 1796380012,
+      "expect": "ok"
+    },
+    {
+      "name": "an empty body",
+      "method": "POST",
+      "path": "/voikit/ping",
+      "body": "",
+      "headers": {
+        "X-Voikit-Connector": "c0ffee00-1111-4222-8333-444455556666",
+        "X-Voikit-Timestamp": "1796380000",
+        "X-Voikit-Nonce": "58a12d4f9185adb77343a3978fac5269",
+        "X-Voikit-Signature": "v1=9cb8a7936a42bd417973494e082a22ce2037186997f1f5786aa79a11c1218f76"
+      },
+      "now": 1796380012,
+      "expect": "ok"
+    },
+    {
+      "name": "300 seconds old is still accepted",
+      "method": "POST",
+      "path": "/voikit/ping",
+      "body": "{\"op\":\"ping\",\"params\":{},\"context\":{\"phone\":null,\"phoneSource\":null,\"channel\":null,\"language\":null}}",
+      "headers": {
+        "X-Voikit-Connector": "c0ffee00-1111-4222-8333-444455556666",
+        "X-Voikit-Timestamp": "1796380000",
+        "X-Voikit-Nonce": "3c4ba31a9dbb24da00407d5332d1197a",
+        "X-Voikit-Signature": "v1=1dac97b066fe2b5a3a65cc82ff384ad47ad837af9ddc64bc93eab25e36fac293"
+      },
+      "now": 1796380300,
+      "expect": "ok"
+    },
+    {
+      "name": "301 seconds old is refused",
+      "method": "POST",
+      "path": "/voikit/ping",
+      "body": "{\"op\":\"ping\",\"params\":{},\"context\":{\"phone\":null,\"phoneSource\":null,\"channel\":null,\"language\":null}}",
+      "headers": {
+        "X-Voikit-Connector": "c0ffee00-1111-4222-8333-444455556666",
+        "X-Voikit-Timestamp": "1796380000",
+        "X-Voikit-Nonce": "819431399aae9bc9a47d6bd7d0df300e",
+        "X-Voikit-Signature": "v1=33e7d3dae80647ea543ca307dae0418536ca1c309f9589fff31b655af312c69c"
+      },
+      "now": 1796380301,
+      "expect": "expired"
+    },
+    {
+      "name": "a clock 301 seconds behind is refused",
+      "method": "POST",
+      "path": "/voikit/ping",
+      "body": "{\"op\":\"ping\",\"params\":{},\"context\":{\"phone\":null,\"phoneSource\":null,\"channel\":null,\"language\":null}}",
+      "headers": {
+        "X-Voikit-Connector": "c0ffee00-1111-4222-8333-444455556666",
+        "X-Voikit-Timestamp": "1796380000",
+        "X-Voikit-Nonce": "ebdb3be1a6d9a22ffb6e820e11b61ae6",
+        "X-Voikit-Signature": "v1=14ca88dba6e415106180e4ffe24d2a31829b899dc7771eed922e929508dacdc4"
+      },
+      "now": 1796379699,
+      "expect": "expired"
+    },
+    {
+      "name": "signed for another path",
+      "method": "POST",
+      "path": "/voikit/ops/order_status",
+      "body": "{\"op\":\"order_status\",\"params\":{\"order_id\":\"1042\"},\"context\":{\"phone\":\"+989121234567\",\"phoneSource\":\"verified\",\"channel\":\"widget\",\"language\":\"fa\"}}",
+      "headers": {
+        "X-Voikit-Connector": "c0ffee00-1111-4222-8333-444455556666",
+        "X-Voikit-Timestamp": "1796380000",
+        "X-Voikit-Nonce": "bb692740caca1c377d9e1ae1ff6aedc8",
+        "X-Voikit-Signature": "v1=e4402ee40f02973789b9db75294c511cf7950a1a932c99075d7945369d27f0eb"
+      },
+      "now": 1796380012,
+      "expect": "bad_signature"
+    },
+    {
+      "name": "the body was changed on the way",
+      "method": "POST",
+      "path": "/voikit/ops/order_status",
+      "body": "{\"op\":\"order_status\",\"params\":{\"order_id\":\"1042\"},\"context\":{\"phone\":\"+989121234567\",\"phoneSource\":\"verified\",\"channel\":\"widget\",\"language\":\"fa\"}}",
+      "headers": {
+        "X-Voikit-Connector": "c0ffee00-1111-4222-8333-444455556666",
+        "X-Voikit-Timestamp": "1796380000",
+        "X-Voikit-Nonce": "96cb7aaefddc5ab442d2fde0d19bc26f",
+        "X-Voikit-Signature": "v1=96cf2c5c14725fd1fd72b7e6ede458a856c58978d016fcb352426eaf0a920b98"
+      },
+      "now": 1796380012,
+      "expect": "bad_signature"
+    },
+    {
+      "name": "signed with another secret",
+      "method": "POST",
+      "path": "/voikit/ops/order_status",
+      "body": "{\"op\":\"order_status\",\"params\":{\"order_id\":\"1042\"},\"context\":{\"phone\":\"+989121234567\",\"phoneSource\":\"verified\",\"channel\":\"widget\",\"language\":\"fa\"}}",
+      "headers": {
+        "X-Voikit-Connector": "c0ffee00-1111-4222-8333-444455556666",
+        "X-Voikit-Timestamp": "1796380000",
+        "X-Voikit-Nonce": "e9559cccc2ad3fe98ab0d5c120ae3e59",
+        "X-Voikit-Signature": "v1=5d512c855ce0648406b31982c7fc13bc06aadf663b82c66b6ddd61274ff7db6e"
+      },
+      "now": 1796380012,
+      "expect": "bad_signature"
+    },
+    {
+      "name": "another connector's id",
+      "method": "POST",
+      "path": "/voikit/ops/order_status",
+      "body": "{\"op\":\"order_status\",\"params\":{\"order_id\":\"1042\"},\"context\":{\"phone\":\"+989121234567\",\"phoneSource\":\"verified\",\"channel\":\"widget\",\"language\":\"fa\"}}",
+      "headers": {
+        "X-Voikit-Connector": "00000000-0000-4000-8000-000000000000",
+        "X-Voikit-Timestamp": "1796380000",
+        "X-Voikit-Nonce": "af40d18ee3fcc2618de4b1237bf62a6a",
+        "X-Voikit-Signature": "v1=cc501ec2754b33dc7b32f1c2fb7aa2954d6e17a676c7e515b299eb7a3d5f118c"
+      },
+      "now": 1796380012,
+      "expect": "wrong_connector"
+    },
+    {
+      "name": "no v1= prefix",
+      "method": "POST",
+      "path": "/voikit/ping",
+      "body": "{\"op\":\"ping\",\"params\":{},\"context\":{\"phone\":null,\"phoneSource\":null,\"channel\":null,\"language\":null}}",
+      "headers": {
+        "X-Voikit-Connector": "c0ffee00-1111-4222-8333-444455556666",
+        "X-Voikit-Timestamp": "1796380000",
+        "X-Voikit-Nonce": "02ddad22dd08a70070514f2d7633b46d",
+        "X-Voikit-Signature": "2ced56a903d51e3f4236431ca638c8c15171b7862c65a0d97fba22d5293851f4"
+      },
+      "now": 1796380012,
+      "expect": "missing"
+    },
+    {
+      "name": "a nonce that is not hex",
+      "method": "POST",
+      "path": "/voikit/ping",
+      "body": "{\"op\":\"ping\",\"params\":{},\"context\":{\"phone\":null,\"phoneSource\":null,\"channel\":null,\"language\":null}}",
+      "headers": {
+        "X-Voikit-Connector": "c0ffee00-1111-4222-8333-444455556666",
+        "X-Voikit-Timestamp": "1796380000",
+        "X-Voikit-Nonce": "not-a-nonce!",
+        "X-Voikit-Signature": "v1=873247f308dea6eef30809bce138a496bd672a14b00f52fccc841b90d3d97b76"
+      },
+      "now": 1796380012,
+      "expect": "missing"
+    }
+  ],
+  "webhooks": [
+    {
+      "name": "call.ended",
+      "body": "{\"id\":\"evt_9f2c41d0\",\"event\":\"call.ended\",\"v\":2,\"timestamp\":\"2026-12-04T10:15:02.000Z\",\"test\":false,\"data\":{\"call\":{\"id\":\"b7e1\",\"direction\":\"inbound\",\"status\":\"completed\",\"customer_number\":\"+989121234567\",\"duration_seconds\":142},\"operator\":{\"id\":\"a1\",\"name\":\"نیلوفر\"}}}",
+      "headers": {
+        "X-Webhook-Event": "call.ended",
+        "X-Webhook-Id": "evt_9f2c41d0",
+        "X-Webhook-Attempt": "1",
+        "X-Webhook-Timestamp": "1796380000",
+        "X-Webhook-Signature": "sha256=0e8e44d2674f83f1b3e1f0d46416ee90a645ceaaa62212b77ab9aa123f2de0b4",
+        "X-Voikit-Signature": "t=1796380000,v1=6da7642492655a9fb626ac321188a202914b92dfb6b790f101321549e5807e02"
+      },
+      "secrets": [
+        "whsec_test_8d2f4b6a0c1e3f5a7b9d"
+      ],
+      "now": 1796380003,
+      "expect": "ok",
+      "event": "call.ended",
+      "id": "evt_9f2c41d0",
+      "attempt": 1,
+      "test": false
+    },
+    {
+      "name": "a retry (attempt 3)",
+      "body": "{\"id\":\"evt_9f2c41d0\",\"event\":\"call.ended\",\"v\":2,\"timestamp\":\"2026-12-04T10:15:02.000Z\",\"test\":false,\"data\":{\"call\":{\"id\":\"b7e1\",\"direction\":\"inbound\",\"status\":\"completed\",\"customer_number\":\"+989121234567\",\"duration_seconds\":142},\"operator\":{\"id\":\"a1\",\"name\":\"نیلوفر\"}}}",
+      "headers": {
+        "X-Webhook-Event": "call.ended",
+        "X-Webhook-Id": "evt_9f2c41d0",
+        "X-Webhook-Attempt": "3",
+        "X-Webhook-Timestamp": "1796380000",
+        "X-Webhook-Signature": "sha256=0e8e44d2674f83f1b3e1f0d46416ee90a645ceaaa62212b77ab9aa123f2de0b4",
+        "X-Voikit-Signature": "t=1796380000,v1=6da7642492655a9fb626ac321188a202914b92dfb6b790f101321549e5807e02"
+      },
+      "secrets": [
+        "whsec_test_8d2f4b6a0c1e3f5a7b9d"
+      ],
+      "now": 1796380003,
+      "expect": "ok",
+      "event": "call.ended",
+      "id": "evt_9f2c41d0",
+      "attempt": 3,
+      "test": false
+    },
+    {
+      "name": "a test send",
+      "body": "{\"id\":\"evt_9f2c41d0\",\"event\":\"call.ended\",\"v\":2,\"timestamp\":\"2026-12-04T10:15:02.000Z\",\"test\":false,\"data\":{\"call\":{\"id\":\"b7e1\",\"direction\":\"inbound\",\"status\":\"completed\",\"customer_number\":\"+989121234567\",\"duration_seconds\":142},\"operator\":{\"id\":\"a1\",\"name\":\"نیلوفر\"}}}",
+      "headers": {
+        "X-Webhook-Event": "call.ended",
+        "X-Webhook-Id": "evt_9f2c41d0",
+        "X-Webhook-Attempt": "1",
+        "X-Webhook-Timestamp": "1796380000",
+        "X-Webhook-Signature": "sha256=0e8e44d2674f83f1b3e1f0d46416ee90a645ceaaa62212b77ab9aa123f2de0b4",
+        "X-Voikit-Signature": "t=1796380000,v1=6da7642492655a9fb626ac321188a202914b92dfb6b790f101321549e5807e02",
+        "X-Voikit-Test": "1"
+      },
+      "secrets": [
+        "whsec_test_8d2f4b6a0c1e3f5a7b9d"
+      ],
+      "now": 1796380003,
+      "expect": "ok",
+      "event": "call.ended",
+      "id": "evt_9f2c41d0",
+      "attempt": 1,
+      "test": true
+    },
+    {
+      "name": "rotation: signed with the new and the old secret, we still hold the old one",
+      "body": "{\"id\":\"evt_9f2c41d0\",\"event\":\"call.ended\",\"v\":2,\"timestamp\":\"2026-12-04T10:15:02.000Z\",\"test\":false,\"data\":{\"call\":{\"id\":\"b7e1\",\"direction\":\"inbound\",\"status\":\"completed\",\"customer_number\":\"+989121234567\",\"duration_seconds\":142},\"operator\":{\"id\":\"a1\",\"name\":\"نیلوفر\"}}}",
+      "headers": {
+        "X-Webhook-Event": "call.ended",
+        "X-Webhook-Id": "evt_9f2c41d0",
+        "X-Webhook-Attempt": "1",
+        "X-Webhook-Timestamp": "1796380000",
+        "X-Webhook-Signature": "sha256=0e8e44d2674f83f1b3e1f0d46416ee90a645ceaaa62212b77ab9aa123f2de0b4",
+        "X-Voikit-Signature": "t=1796380000,v1=6da7642492655a9fb626ac321188a202914b92dfb6b790f101321549e5807e02,v1=6806572ba9b6567d1ad21531353c5096c89c5fbdf35931d358745f220e10ab79"
+      },
+      "secrets": [
+        "whsec_old_1a2b3c4d5e6f7a8b9c0d"
+      ],
+      "now": 1796380003,
+      "expect": "ok",
+      "event": "call.ended",
+      "id": "evt_9f2c41d0",
+      "attempt": 1,
+      "test": false
+    },
+    {
+      "name": "rotation: we hold both secrets",
+      "body": "{\"id\":\"evt_9f2c41d0\",\"event\":\"call.ended\",\"v\":2,\"timestamp\":\"2026-12-04T10:15:02.000Z\",\"test\":false,\"data\":{\"call\":{\"id\":\"b7e1\",\"direction\":\"inbound\",\"status\":\"completed\",\"customer_number\":\"+989121234567\",\"duration_seconds\":142},\"operator\":{\"id\":\"a1\",\"name\":\"نیلوفر\"}}}",
+      "headers": {
+        "X-Webhook-Event": "call.ended",
+        "X-Webhook-Id": "evt_9f2c41d0",
+        "X-Webhook-Attempt": "1",
+        "X-Webhook-Timestamp": "1796380000",
+        "X-Webhook-Signature": "sha256=0e8e44d2674f83f1b3e1f0d46416ee90a645ceaaa62212b77ab9aa123f2de0b4",
+        "X-Voikit-Signature": "t=1796380000,v1=6da7642492655a9fb626ac321188a202914b92dfb6b790f101321549e5807e02"
+      },
+      "secrets": [
+        "whsec_old_1a2b3c4d5e6f7a8b9c0d",
+        "whsec_test_8d2f4b6a0c1e3f5a7b9d"
+      ],
+      "now": 1796380003,
+      "expect": "ok",
+      "event": "call.ended",
+      "id": "evt_9f2c41d0",
+      "attempt": 1,
+      "test": false
+    },
+    {
+      "name": "an old delivery replayed",
+      "body": "{\"id\":\"evt_9f2c41d0\",\"event\":\"call.ended\",\"v\":2,\"timestamp\":\"2026-12-04T10:15:02.000Z\",\"test\":false,\"data\":{\"call\":{\"id\":\"b7e1\",\"direction\":\"inbound\",\"status\":\"completed\",\"customer_number\":\"+989121234567\",\"duration_seconds\":142},\"operator\":{\"id\":\"a1\",\"name\":\"نیلوفر\"}}}",
+      "headers": {
+        "X-Webhook-Event": "call.ended",
+        "X-Webhook-Id": "evt_9f2c41d0",
+        "X-Webhook-Attempt": "1",
+        "X-Webhook-Timestamp": "1796380000",
+        "X-Webhook-Signature": "sha256=0e8e44d2674f83f1b3e1f0d46416ee90a645ceaaa62212b77ab9aa123f2de0b4",
+        "X-Voikit-Signature": "t=1796380000,v1=6da7642492655a9fb626ac321188a202914b92dfb6b790f101321549e5807e02"
+      },
+      "secrets": [
+        "whsec_test_8d2f4b6a0c1e3f5a7b9d"
+      ],
+      "now": 1796380301,
+      "expect": "expired"
+    },
+    {
+      "name": "the body was changed",
+      "body": "{\"id\":\"evt_9f2c41d0\",\"event\":\"call.ended\",\"v\":2,\"timestamp\":\"2026-12-04T10:15:02.000Z\",\"test\":false,\"data\":{\"call\":{\"id\":\"b7e1\",\"direction\":\"inbound\",\"status\":\"completed\",\"customer_number\":\"+989121234567\",\"duration_seconds\":142},\"operator\":{\"id\":\"a1\",\"name\":\"نیلوفر\"}}}",
+      "headers": {
+        "X-Webhook-Event": "call.ended",
+        "X-Webhook-Id": "evt_9f2c41d0",
+        "X-Webhook-Attempt": "1",
+        "X-Webhook-Timestamp": "1796380000",
+        "X-Webhook-Signature": "sha256=0e8e44d2674f83f1b3e1f0d46416ee90a645ceaaa62212b77ab9aa123f2de0b4",
+        "X-Voikit-Signature": "t=1796380000,v1=a6dc1796c3d58936af798fde583838884a954f8d01c99acf1cf0770cf0f7f6a6"
+      },
+      "secrets": [
+        "whsec_test_8d2f4b6a0c1e3f5a7b9d"
+      ],
+      "now": 1796380003,
+      "expect": "bad_signature"
+    },
+    {
+      "name": "another secret",
+      "body": "{\"id\":\"evt_9f2c41d0\",\"event\":\"call.ended\",\"v\":2,\"timestamp\":\"2026-12-04T10:15:02.000Z\",\"test\":false,\"data\":{\"call\":{\"id\":\"b7e1\",\"direction\":\"inbound\",\"status\":\"completed\",\"customer_number\":\"+989121234567\",\"duration_seconds\":142},\"operator\":{\"id\":\"a1\",\"name\":\"نیلوفر\"}}}",
+      "headers": {
+        "X-Webhook-Event": "call.ended",
+        "X-Webhook-Id": "evt_9f2c41d0",
+        "X-Webhook-Attempt": "1",
+        "X-Webhook-Timestamp": "1796380000",
+        "X-Webhook-Signature": "sha256=0e8e44d2674f83f1b3e1f0d46416ee90a645ceaaa62212b77ab9aa123f2de0b4",
+        "X-Voikit-Signature": "t=1796380000,v1=6da7642492655a9fb626ac321188a202914b92dfb6b790f101321549e5807e02"
+      },
+      "secrets": [
+        "whsec_wrong"
+      ],
+      "now": 1796380003,
+      "expect": "bad_signature"
+    },
+    {
+      "name": "no signature header value",
+      "body": "{\"id\":\"evt_9f2c41d0\",\"event\":\"call.ended\",\"v\":2,\"timestamp\":\"2026-12-04T10:15:02.000Z\",\"test\":false,\"data\":{\"call\":{\"id\":\"b7e1\",\"direction\":\"inbound\",\"status\":\"completed\",\"customer_number\":\"+989121234567\",\"duration_seconds\":142},\"operator\":{\"id\":\"a1\",\"name\":\"نیلوفر\"}}}",
+      "headers": {
+        "X-Webhook-Event": "call.ended",
+        "X-Webhook-Id": "evt_9f2c41d0",
+        "X-Webhook-Attempt": "1",
+        "X-Webhook-Timestamp": "1796380000",
+        "X-Webhook-Signature": "sha256=0e8e44d2674f83f1b3e1f0d46416ee90a645ceaaa62212b77ab9aa123f2de0b4",
+        "X-Voikit-Signature": ""
+      },
+      "secrets": [
+        "whsec_test_8d2f4b6a0c1e3f5a7b9d"
+      ],
+      "now": 1796380003,
+      "expect": "missing"
+    },
+    {
+      "name": "a bare hex signature (no t=, v1=)",
+      "body": "{\"id\":\"evt_9f2c41d0\",\"event\":\"call.ended\",\"v\":2,\"timestamp\":\"2026-12-04T10:15:02.000Z\",\"test\":false,\"data\":{\"call\":{\"id\":\"b7e1\",\"direction\":\"inbound\",\"status\":\"completed\",\"customer_number\":\"+989121234567\",\"duration_seconds\":142},\"operator\":{\"id\":\"a1\",\"name\":\"نیلوفر\"}}}",
+      "headers": {
+        "X-Webhook-Event": "call.ended",
+        "X-Webhook-Id": "evt_9f2c41d0",
+        "X-Webhook-Attempt": "1",
+        "X-Webhook-Timestamp": "1796380000",
+        "X-Webhook-Signature": "sha256=0e8e44d2674f83f1b3e1f0d46416ee90a645ceaaa62212b77ab9aa123f2de0b4",
+        "X-Voikit-Signature": "0e8e44d2674f83f1b3e1f0d46416ee90a645ceaaa62212b77ab9aa123f2de0b4"
+      },
+      "secrets": [
+        "whsec_test_8d2f4b6a0c1e3f5a7b9d"
+      ],
+      "now": 1796380003,
+      "expect": "missing"
+    }
+  ],
+  "phones": [
+    [
+      "09121234567",
+      "+989121234567",
+      true
+    ],
+    [
+      "00989121234567",
+      "9121234567",
+      true
+    ],
+    [
+      "۰۹۱۲۱۲۳۴۵۶۷",
+      "+98 912 123 4567",
+      true
+    ],
+    [
+      "٠٩١٢١٢٣٤٥٦٧",
+      "0912-123-4567",
+      true
+    ],
+    [
+      "09121234567",
+      "09121234568",
+      false
+    ],
+    [
+      "1234567",
+      "1234567",
+      false
+    ],
+    [
+      "",
+      "",
+      false
+    ],
+    [
+      null,
+      "09121234567",
+      false
+    ]
+  ]
+}
